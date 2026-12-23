@@ -129,6 +129,17 @@ class Doc(Record):
         self.spans = spans
         self.sents = sents
 
+    @classmethod
+    def from_json(cls, data):
+        doc = super().from_json(data)
+        # JSON cannot preserve the shared objects used by the taggers.
+        if doc.tokens:
+            doc.envelop_sent_tokens()
+            doc.envelop_span_tokens()
+        if doc.spans:
+            doc.envelop_sent_spans()
+        return doc
+
     def segment(self, segmenter):
         segment_doc(self, segmenter)
 

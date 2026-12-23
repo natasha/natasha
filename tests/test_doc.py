@@ -213,6 +213,22 @@ def test_doc(segmenter, morph_vocab,
     assert facts == FACTS
 
 
+@pytest.mark.parametrize('compact', [False, True])
+def test_doc_from_json_shares_annotations(segmenter, ner_tagger, morph_tagger, compact):
+    doc = Doc(TEXT)
+    doc.segment(segmenter)
+    doc.tag_ner(ner_tagger)
+    if compact:
+        doc.clear_envelopes()
+
+    restored = Doc.from_json(doc.as_json)
+    restored.tag_morph(morph_tagger)
+    assert restored.tokens[0].pos == 'NOUN'
+    assert restored.sents[0].tokens[0] is restored.tokens[0]
+    assert restored.sents[0].spans[0] is restored.spans[0]
+    assert restored.spans[0].tokens[0].pos is not None
+
+
 def test_tag_morph_rejects_non_tagger():
     # Regression for #142: passing a MorphVocab (or any object without a
     # `map` method) to `Doc.tag_morph` raised a confusing
